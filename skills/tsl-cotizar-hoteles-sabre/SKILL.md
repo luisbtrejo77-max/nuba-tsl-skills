@@ -16,6 +16,7 @@ description: "Cotiza y compara hoteles y vuelos para The Suite Life en Sabre (ta
 3. **Contraseñas:** nunca escribirlas. Si una página pide iniciar sesión, decirle a Mariana que entre ella y esperar.
 4. Rechazar las cookies no esenciales.
 5. **Primero el comparativo, después los documentos.** Cuando Mariana pida una cotización, antes de armar cualquier PDF se le entrega en el chat la comparación de tarifas entre **Sabre, Expedia y directo** (sitio de la aerolínea para vuelos, página del hotel para hoteles). No se genera ningún documento hasta que ella vea el comparativo y escoja. Si una de las tres fuentes no se pudo consultar, se dice cuál y por qué; no se omite en silencio.
+7. **Siempre revisar los convenios de NUBA.** En cada cotización de hotel en Sabre se busca el hotel en la hoja **Convenios** y su cadena en la hoja **Cadenas** del archivo **Convenios con hoteles NUBA** (sección 3 bis), y se dice si conviene más reservar por Sabre, por el convenio del hotel o por el programa de la cadena. Si no hay ninguno, se dice en una línea.
 6. **Avisar siempre de la reembolsable más barata.** Aunque se prefieran las tarifas NEM reembolsables, si existe otra tarifa reembolsable más barata (promoción, API, pública, paquete, en cualquiera de las tres fuentes), se le avisa a Mariana con el nombre de la tarifa, el precio, la diferencia contra la NEM y lo que se gana o se pierde (beneficios, fecha límite de cancelación, forma de pago).
 
 ## Navegador
@@ -130,13 +131,40 @@ Al terminar, revisar la lista completa de reembolsables de la misma habitación:
 5. **Moneda:** el selector de moneda del motor (MAD/EUR/USD) sirve como referencia para comparar.
 6. Comparar contra Sabre: en La Mamounia el precio del sitio era **idéntico** a Sabre más el impuesto de MAD 99 por noche.
 
+## 3 bis. Convenio NUBA (hoja de convenios)
+
+Se hace en **cada** cotización de hotel, junto con Sabre.
+
+1. **Leer la hoja:** artefacto Sheets **Convenios con hoteles NUBA** (https://claude.ai/artifact/9mVcyr8AYC7hF3trFfpaBd, slug `46ff791b-779d-4787-a699-59d8c47ad844`) con el conector Claude Docs (`guide` topic.sheets antes de la primera llamada; `readCells` de la hoja **Convenios**). Buscar por nombre del hotel (columna A), con variantes del nombre, y confirmar con ciudad y país (B, C). La skill `nuba-convenios-hoteles` explica las columnas.
+2. **Qué sacar de la fila:** tipo de convenio (D), texto del convenio (E), programa (F), vigencia (H), detalle del contrato (K), reservaciones (N), contacto comercial (O) y link de la intranet (R).
+3. **Si falta el porcentaje o la vigencia**, o el texto dice "reconfirmar con el hotel", abrir el link de la intranet en el navegador lateral y leer la ficha y el contrato. Si sigue sin verse, el dato queda **pendiente de verificar**. No inventar porcentajes ni tarifas netas.
+4. **Si la vigencia ya pasó** o no cubre las fechas del viaje, decirlo y no contarlo como opción segura.
+5. **Cómo se compara con Sabre (misma habitación y fechas):**
+   - **Comisión preferente / programa** (Rosewood Elite, Hyatt Privé, Fan Club, HERA, Bellini, Pearl Partner, etc.): ganancia = % del convenio × tarifa base (normalmente BAR, sin impuestos), contra la comisión de Sabre × la tarifa de Sabre. Si el programa se puede reservar en Sabre con su código o tarifa (por ejemplo Hyatt Privé o una tarifa Virtuoso/API), compararlo como tarifa de Sabre y decirlo. Anotar las amenidades del programa.
+   - **Tarifas netas:** ganancia = precio de venta al cliente − tarifa neta. Si la hoja no da la neta, pedirla al hotel (contacto de reservaciones o comercial) o leerla del contrato; mientras tanto, **pendiente de verificar**.
+   - **Tarifas dinámicas** (ej. "20% sobre BAR"): calcular el precio neto como BAR − ese % y la ganancia igual que en netas.
+   - **No especificado en intranet:** decir que hay convenio sin condiciones publicadas y que hay que confirmarlas con el hotel.
+6. **Qué conviene:** comparar el **precio para el cliente** y la **ganancia para NUBA/TSL** en las dos vías, más cancelación y amenidades. Recomendar la vía con mayor ganancia a precio igual o menor para el cliente. Si una gana más pero le sale más caro al cliente o tiene peor cancelación, decirlo y dejar que Mariana decida. Cómo se reserva por convenio: correo al contacto de reservaciones (con copia a quien indique la ficha), no por Sabre.
+7. **La información del convenio es interna:** comisiones, netas y contactos no van en documentos para el cliente.
+
+### Programa de la cadena (hoja Cadenas)
+
+Se revisa siempre, tenga o no convenio propio el hotel.
+
+1. **Identificar la cadena o colección** del hotel y buscarla en la hoja **Cadenas** (mismo archivo): A Cadena, B Programa, C Comisión, D Código Sabre de la cadena, E Código NUBA (NEM), F Cómo reservar / otros códigos, G Beneficios, H IATA autorizada, I Contacto comercial, J Reservaciones / VIP desk, K Notas, L Link.
+2. **Buscarlo en Sabre:** correr el `HOT` con el código de la cadena de la columna D además de NEM y API, por ejemplo `HOT<ciudad>¥NEM¥API¥<código>/<fechas><ad>/C-USD/N-<hotel>` (FAN Mandarin, RW1 Rosewood, H01 Hyatt Privé, S72/L72 Marriott, PP6 Four Seasons, PEA Oetker, V8M LHW, W9E SLH, OWZ Relais & Châteaux, PUF Preferred, DCD Dorchester, RQ5 Rocco Forte, BC9 Belmond, etc.). Si el código no sale, aplicar "Si NEM o API no salen" (sección 1). Si el programa no se reserva por Sabre (portal propio, reserva directa, por ejemplo PenClub, Smith o Bellini vía belmondpro), decirlo y anotar cómo se reserva según la columna F.
+3. **Ganancia del programa:** % de la columna C × tarifa base (sin impuestos), con su desglose habitación/suite cuando aplique, más los beneficios para el cliente (columna G). Si la columna C dice "No indicada", queda pendiente de verificar.
+4. **Colecciones de afiliación** (Relais & Châteaux, SLH, LHW, Preferred, Design Hotels, Virtuoso): confirmar que el hotel participa (lista de propiedades en la intranet); si no se puede ver, marcarlo pendiente.
+5. **IATA:** avisar si el programa solo está autorizado con la IATA de ITG (86534361), porque la reserva debe salir con esa IATA.
+6. **Programa contra convenio del hotel contra Sabre normal:** si el hotel tiene convenio propio (hoja Convenios) y también hay programa de cadena, comparar las tres vías con la misma fórmula de ganancia y recomendar la que deje más a precio igual o menor para el cliente, mencionando las amenidades de cada una.
+
 ---
 
 ## 4. Comparar y recomendar
 
 Comparar **la misma habitación y el mismo tipo de tarifa** (por defecto: la reembolsable más barata). Todo en **una sola moneda**, diciendo de dónde salió el tipo de cambio: `/C-USD` de Sabre, `DC¥` (BSR), el convertidor del sitio del hotel, o el que indique Mariana.
 
-Tabla en formato TSL, con una columna por plataforma (Sabre · Sitio oficial · Expedia TAAP):
+Tabla en formato TSL, con una columna por plataforma (Sabre · Convenio NUBA · Sitio oficial · Expedia TAAP). La columna Convenio NUBA va solo si el hotel está en la hoja de convenios; si no está, una línea abajo de la tabla lo dice. Si la cadena tiene programa (hoja Cadenas), va una columna más, **Programa de cadena**, con el nombre del programa y el código Sabre usado:
 
 | Fila | Qué poner |
 |---|---|
@@ -150,8 +178,10 @@ Tabla en formato TSL, con una columna por plataforma (Sabre · Sitio oficial · 
 | Pago | Garantía con pago en el hotel, prepago o pago a Expedia |
 | Desayuno / amenidades | |
 | Comisión | % o "pendiente" |
+| **Ganancia estimada** | Monto en la moneda del comparativo (comisión o precio de venta − neta) |
 
 Cómo decidir:
+- **Sabre contra convenio NUBA y programa de cadena:** siempre una línea que diga cuál conviene más y por cuánto (ganancia y precio para el cliente), según la sección 3 bis.
 - **Mismo precio:** recomendar **Sabre** (comisión del 10% y reserva bajo el PCC). Si además hay preferencial NEM/API con amenidades al mismo precio, recomendar esa tarifa.
 - **TAAP:** conviene cuando da cancelación gratuita más larga (en La Mamounia, hasta 7 días antes contra 21 en Sabre) o un precio claramente menor **después** de sumar los impuestos que se pagan en el hotel.
 - **Sitio directo:** solo si tiene una oferta que no aparece en Sabre (y Sabre/TAAP no la igualan), o si el cliente es miembro de un programa como Leaders Club o similar.
