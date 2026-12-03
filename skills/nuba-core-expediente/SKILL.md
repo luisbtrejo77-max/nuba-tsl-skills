@@ -88,11 +88,13 @@ Con el expediente abierto, ir a la pestaña **Servicios / Pagos** → "+" → **
 ### Guardar y verificar
 - Mostrar a Mariana un resumen (caso, proveedor, coste, comisión, pago, vencimiento) y dar **GUARDAR**.
 - Verificar en el expediente:
-  - **Servicios / Pagos:** el servicio y, en casos 1 y 2, el pago con su ID, estado "Pendiente pago" y adjuntos.
+  - **Servicios / Pagos:** el servicio y, en casos 1 y 2, el pago con su ID, **ID EXTERNO** (ej. BO_FC2522658), estado "Pendiente pago" y adjuntos. Para ver el detalle del pago, expandir la fila del servicio.
+  - **Siempre** reportar al final el **ID EXTERNO** de cada pago programado: Luis lo usa en su registro de Excel.
   - **Ingresos comisiones:** en casos 2 y 3, la comisión (servicio, proveedor, importe).
 - Con un cliente de prueba (no real) sale "Lo sentimos, no se ha podido crear la solicitud de pago" y el expediente queda en **PENDIENTE BC**; aun así se guardan servicio, pago y comisión. En un expediente real ese error sí hay que reportárselo a Mariana.
 - Avisar que un pago a un proveedor real puede entrar a la cola de Egresos.
 
 ## Notas
 - Si el panel del navegador se cierra, se pierde lo capturado y no guardado.
-- Al terminar, reportar el número de expediente y lo que quedó registrado, y regresar el viewport a `desktop`.
+- Al terminar, reportar el número de expediente, lo que quedó registrado y el **ID EXTERNO** de cada pago (ej. BO_FC2522658), y regresar el viewport a `desktop`.
+- Importes con centavos en Precio coste e Importe del pago: teclear la parte entera dígito por dígito (queda "2,870.00" con el cursor antes del punto), presionar **flecha derecha** para brincar el punto y teclear los centavos ("7", "9" → 2,870.79). Teclear "." o "," no funciona: los ignora y queda 287,079.00.
