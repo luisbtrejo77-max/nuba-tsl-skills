@@ -38,6 +38,7 @@ Las fuentes están en `TSL - Brand Files/Fonts` (IvyOra y Karla). Si la computad
 **Hoja 1 · Comparativa (pocas cifras)**
 - Portada compacta de franja de foto con tarjeta beige: destino, ciudades, Fechas, Viajeros (personas y habitaciones) y Documento.
 - Por ciudad: rótulo con la ciudad a la izquierda y «fechas · noches» a la derecha.
+- **Orden de los hoteles (regla fija):** dentro de cada ciudad, del más barato al más caro según el total de la estancia (todas las habitaciones). Las letras (A, B, C…) se asignan en ese orden, y el mismo orden se usa en las hojas de hotel, en la tabla «Total del viaje por opción de hotel» y en la tabla de cancelación. En el script: `HOTELES.sort(key=total)` y reasignar `letra` después de ordenar.
 - Por hotel: punto con letra, nombre con las estrellas al lado, zona y régimen; en una línea, los tipos de cuarto cotizados, del más barato al más caro (el primero en tinta, los demás en gris); a la derecha **un solo precio «Desde»** por hotel, sin «US$».
 - Franja beige «Viaje completo desde · N habitaciones · N noches · USD»: suma siempre la **opción más barata de cada ciudad**.
 - No lleva etiqueta de «Recomendado» ni políticas de cancelación; esas van en las hojas de hotel y en Notas.
