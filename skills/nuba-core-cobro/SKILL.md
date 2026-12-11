@@ -1,6 +1,6 @@
 ---
 name: "nuba-core-cobro"
-description: "Crear un cobro en NUBA Core (core.nuba.com) asociado a un expediente de Mariana Medina; Core manda solo la solicitud de cobro al email capturado. Usar cuando Mariana pida registrar un cobro, anticipo o pago de cliente en NUBA Core."
+description: "Crear un cobro o un reembolso a cliente en NUBA Core (core.nuba.com) en un expediente de Mariana Medina. Usar cuando Mariana o Luis pidan registrar un cobro, anticipo, pago de cliente o reembolso a cliente en NUBA Core."
 ---
 
 # Cobro en NUBA Core
@@ -45,4 +45,23 @@ Los expedientes y cobros son a nombre de **Mariana Medina**. En cada caso, pedir
 ## Iconos del renglón del cobro
 - **Reenviar** (ícono de flecha saliendo de un cuadro): reprocesa el cobro hacia Business Central ("El servicio fue reprocesado. Pero aún no ha sido resuelto."). **No** manda correo. No usarlo salvo que Mariana lo pida.
 - **ⓘ**: muestra quién creó el cobro y cuándo.
+
+## Reembolso a cliente
+Proceso validado con Luis en dic 2026 (expediente 008566NC2025, reembolso 11573240).
+
+**Requisito fundamental:** los datos de la cuenta del cliente a donde se hará el reembolso, con **nombre del titular** y **CLABE**, normalmente en una carátula bancaria en PDF proporcionada por el cliente. Sin esa información no se registra el reembolso.
+- La CLABE nunca la escribe Claude: la capturan Luis o Mariana. Tampoco se guarda en memoria ni se copia completa en el chat (solo los últimos 4 dígitos).
+- Al revisar: los dos datos deben venir; la CLABE debe tener 18 dígitos. El titular puede ser distinto del cliente del expediente si el cliente lo proporcionó; en ese caso, preguntar antes de dar nada por error.
+
+**Pasos**
+1. Abrir el expediente y revisar la pestaña **Cobros**, para no duplicar un reembolso.
+2. Botón **"+"** a la derecha de las pestañas → **Reembolso**. Llenar el formulario y **adjuntar la carátula bancaria** (Core la guarda como CARÁTULA BANCARIA-<ID>-….pdf). El selector de archivos lo maneja quien tiene la sesión. Los campos exactos del formulario están por documentar: la próxima vez, leerlos y anotarlos aquí.
+3. Guardar. El reembolso aparece en **Cobros** con importe negativo (ej. -530.00 USD) y estado **SOLICITADO**. El ID externo y el RCC llegan después desde Business Central; al principio salen vacíos y no es un error.
+4. Correo desde Outlook a **Ingresos NUBA Americas** (Christian / Lesly), con copia a **Mariana Medina**:
+   - Asunto: `<expediente> / <cliente> / Reembolso a cliente` (ej. `008566NC2025 / Alejandro Uribe / Reembolso a cliente`).
+   - Cuerpo: "Hola Christian/Lesly, Un favor, ¿Me podrían ayudar con este reembolso al cliente? Ya está registrado en Core." con una captura del renglón del reembolso en Core.
+   - Adjuntar la carátula bancaria del cliente.
+   - Antes de enviar, mostrar el borrador a Luis o Mariana.
+5. Después de enviarlo, mover el correo de **Elementos enviados** a la subcarpeta del viaje dentro de la carpeta del cliente (ej. `Cotizaciones/Mariana Medina…/Alejandro Uribe/26-10, Honeymoon, Oct 2026`). En Outlook web: Mover a → Seleccionar una carpeta diferente → buscar por el prefijo del viaje (ej. `26-10`) y verificar en la ruta que sea la del cliente correcto.
+6. Reportar: ID del reembolso, importe, estado, adjunto y carpeta donde quedó el correo.
 - **Menú ⋮**: Editar, Solicitar factura, Ver notas, Adjuntar comprobante cobro, Cancelar cobro, Corrección importe.
